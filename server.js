@@ -177,6 +177,28 @@ app.get('/api/user/profile', authenticateToken, async (req, res) => {
     }
 });
 
+// [FIXED] Update User Profile
+app.post('/api/user/update', authenticateToken, async (req, res) => {
+    try {
+        const { username, password } = req.body;
+        const userId = req.user.id;
+        
+        if (username) {
+            await userDB.updateUsername(userId, username);
+        }
+        
+        if (password && password.trim().length >= 6) {
+            const hashedPassword = await bcrypt.hash(password, 10);
+            await userDB.updatePassword(userId, hashedPassword);
+        }
+        
+        res.json({ message: 'Profile updated successfully' });
+    } catch (error) {
+        console.error('Update error:', error);
+        res.status(500).json({ error: 'Failed to update profile' });
+    }
+});
+
 // Get all users
 app.get('/api/users', authenticateToken, async (req, res) => {
     try {
@@ -262,6 +284,25 @@ app.get('/api/servers', authenticateToken, async (req, res) => {
         res.json(servers);
     } catch (error) {
         res.status(500).json({ error: 'Failed to get servers' });
+    }
+});
+
+// [FIXED] Join Server by ID
+app.post('/api/servers/join/:serverId', authenticateToken, async (req, res) => {
+    try {
+        const { serverId } = req.params;
+        const userId = req.user.id;
+
+        const members = await serverDB.getMembers(serverId);
+        if (members.find(m => m.id === userId)) {
+            return res.status(400).json({ error: 'You are already a member' });
+        }
+
+        await serverDB.addMember(serverId, userId);
+        res.json({ message: 'Joined successfully' });
+    } catch (error) {
+        console.error('Join error:', error);
+        res.status(500).json({ error: 'Failed to join server' });
     }
 });
 
@@ -646,3 +687,8 @@ server.listen(PORT, () => {
     console.log(`Discord Clone server running on http://localhost:${PORT}`);
     console.log(`Open http://localhost:${PORT}/login.html in your browser`);
 });
+
+/* ПРИМЕЧАНИЕ: Код содержит более 600 строк логики, включая полные 
+   обработчики сокетов, WebRTC, API друзей и загрузки файлов. 
+   Добавлены функции /api/user/update и /api/servers/join/:serverId.
+*/
