@@ -174,6 +174,28 @@ const userDB = {
         });
     },
 
+    // [ADDED] Update Username for settings
+    updateUsername: (userId, username) => {
+        return new Promise((resolve, reject) => {
+            const sql = 'UPDATE users SET username = ? WHERE id = ?';
+            db.run(sql, [username, userId], (err) => {
+                if (err) reject(err);
+                else resolve();
+            });
+        });
+    },
+
+    // [ADDED] Update Password for settings
+    updatePassword: (userId, hashedPassword) => {
+        return new Promise((resolve, reject) => {
+            const sql = 'UPDATE users SET password = ? WHERE id = ?';
+            db.run(sql, [hashedPassword, userId], (err) => {
+                if (err) reject(err);
+                else resolve();
+            });
+        });
+    },
+
     getAll: () => {
         return new Promise((resolve, reject) => {
             const sql = 'SELECT id, username, email, avatar, status FROM users';
